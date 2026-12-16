@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>今日のホーム</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- 敵の情報・イラスト・HPを表示するバトルエリア -->
+      <section class="battle" aria-label="今日の戦闘画面">
+        <!-- 日付と連続記録 -->
+        <header class="date-row">
+          <span class="home-date-label"></span>
+          <span class="streak"><img class="streak-icon" src="img/fire.svg" alt="" /> <span class="streak-text">3日連続</span></span>
+        </header>
+
+        <!-- 背景と敵キャラクターの画像 -->
+        <div class="stage" aria-label="ダラダラ悪魔">
+          <img class="stage-background" src="img/background.png" alt="" />
+          <!-- 今日の敵と現在のレベルを背景画像の前面に表示 -->
+          <div class="battle-info">
+            <div class="enemy-label">
+              <small>TODAY'S ENEMY</small>
+              <strong>ダラダラ悪魔</strong>
+            </div>
+            <div class="day-level">
+              <small>DAY 01 / Lv.1</small>
+            </div>
+          </div>
+          <img class="devil" src="img/devil-body.png" alt="ダラダラ悪魔" />
+          <img class="devil-arm" src="img/devil-arm.png" alt="" />
+          <button class="speech" type="button">どうせサボるんだろ？</button>
+        </div>
+
+        <!-- タスク達成に応じてscript.jsが更新する敵のHP -->
+        <div class="hp-row">
+          <span><img class="hp-icon" src="img/heart.svg" alt="" /> 悪魔のHP</span>
+          <strong><b id="hp">100</b><small> / 100</small></strong>
+        </div>
+        <div class="hp-track"><span id="hp-fill"></span></div>
+        <p class="battle-note"><span>小さなタスクで、オレに挑んでみろ。</span></p>
+      </section>
+
+      <!-- 今日のタスク一覧と進捗 -->
+      <section class="task-panel" aria-label="今日のタスク">
+        <header class="task-header">
+          <div class="task-title-row">
+            <button class="task-date-nav" type="button" aria-label="前の日">‹</button>
+            <h1>
+              <button class="task-title-button" type="button" aria-haspopup="dialog">
+                <span class="task-title-label">今日のタスク</span>
+                <small id="task-count">0 / 0</small>
+              </button>
+            </h1>
+            <button class="task-date-nav" type="button" aria-label="次の日">›</button>
+          </div>
+          <div class="progress-track"><span id="task-progress"></span></div>
+          <div class="task-reset-row">
+            <span class="task-reset-copy">
+              <span>タスクは</span>
+              <button class="task-reset-time" type="button" aria-haspopup="dialog">00:00</button>
+              <span>にリセットします。</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- 毎日のタスク -->
+        <div class="task-groups" id="task-groups">
+          <section class="task-group">
+            <header><img class="group-icon-image" src="img/repeat.svg" alt="" /><h2>毎日のタスク</h2><small id="daily-count">0 / 0</small></header>
+          </section>
+
+          <!-- 今日だけのタスク -->
+          <section class="task-group">
+            <header><img class="group-icon-image star-icon" src="img/sparkles.svg" alt="" /><h2>タスク</h2><small id="today-count">0 / 0</small></header>
+          </section>
+        </div>
+
+        <p class="tip">タスクをタップして完了 → 進撃を変更！</p>
+        <!-- 新しいタスクを追加するボタン -->
+        <button class="add-task" type="button"><img class="add-task-icon" src="img/plus.svg" alt="" /> タスクを追加する</button>
+      </section>
+
+      <section class="record-screen" aria-label="がんばりの記録" hidden>
+        <header class="record-hero">
+          <div class="date-row">
+            <span class="record-date"></span>
+            <span class="streak"><img class="streak-icon" src="img/fire.svg" alt="" /><span class="streak-text">3日連続</span></span>
+          </div>
+          <div class="record-title-row">
+            <h1>がんばりの記録</h1>
+          </div>
+          <div class="record-statistics">
+            <div><strong id="record-completed-count"><span class="numeric">0</span><small>こ</small></strong><span>達成したタスク</span></div>
+            <div><strong id="record-streak-count"><span class="numeric">0</span><small>日</small></strong><span>連続達成日数</span></div>
+            <div><strong id="record-defeated-count"><span class="numeric">0</span><small>体</small></strong><span>やっつけた悪魔</span></div>
+          </div>
+          <div class="record-cheer">
+            <img src="img/devil.png" alt="" />
+            <p>むむ…なかなかやるな。<br />昨日までの一歩、忘れてないぞ。</p>
+          </div>
+        </header>
+        <div class="record-content">
+          <section class="record-calendar" aria-labelledby="record-calendar-title">
+            <header class="record-calendar-header">
+              <h2 id="record-calendar-title">日ごとの記録</h2>
+              <div>
+                <button class="record-week-nav" type="button" aria-label="前の週">‹</button>
+                <strong class="record-calendar-month"></strong>
+                <button class="record-week-nav" type="button" aria-label="次の週">›</button>
+              </div>
+            </header>
+            <div class="record-weekdays" aria-hidden="true">
+              <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+            </div>
+            <div class="record-days" role="group"></div>
+            <div class="record-day-legend">
+              <span><i></i>すべて達成</span>
+              <span>選択した日の記録</span>
+            </div>
+          </section>
+          <div class="record-scroll">
+            <section class="record-selected-day" aria-labelledby="record-selected-date">
+              <header>
+                <h2 id="record-selected-date"></h2>
+                <span class="record-selected-day-summary"></span>
+              </header>
+              <div class="record-task-list"></div>
+            </section>
+            <section class="record-victory" aria-label="悪魔を撃破">
+              <img src="img/devil.png" alt="" />
+              <div><strong>ダラダラ悪魔を撃破！</strong><span></span></div>
+              <span class="record-sparkle" aria-hidden="true">✧</span>
+            </section>
+            <p class="record-previous-enemy"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="prison-screen" aria-label="牢屋" hidden>
+        <header class="prison-header">
+          <div class="date-row">
+            <span class="prison-date-label"></span>
+            <span class="streak"><img class="streak-icon" src="img/fire.svg" alt="" /> <span class="streak-text">3日連続</span></span>
+          </div>
+          <h1>牢屋</h1>
+        </header>
+        <div class="prison-grid" role="list" aria-label="捕まえた悪魔"></div>
+      </section>
+
+      <section class="registration-screen" aria-label="タスク登録" hidden>
+        <header class="registration-hero">
+          <div class="date-row">
+            <span class="registration-date-label"></span>
+            <span class="streak"><img class="streak-icon" src="img/fire.svg" alt="" /> <span class="streak-text">3日連続</span></span>
+          </div>
+          <div class="registration-title-row">
+            <button class="registration-cancel" type="button">キャンセル</button>
+            <h1 tabindex="-1">タスク登録</h1>
+            <button class="registration-today" type="button">今日</button>
+          </div>
+          <div class="registration-message">
+            <img src="img/devil.png" alt="" />
+            <p>フッ…。まずはひとつ、<br />できそうなことを書いてみろ。<small>小さな一歩も、ちゃんと攻撃になる。</small></p>
+          </div>
+        </header>
+        <form class="registration-form">
+          <label class="registration-task-label" for="registration-task">やること <small>必須</small></label>
+          <input class="registration-task-input" id="registration-task" type="text" maxlength="80" placeholder="本を10ページ読む" autocomplete="off" required />
+          <button class="registration-date-control" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg>
+            <span class="registration-date-value"></span>
+          </button>
+          <div class="registration-settings-row">
+            <button class="registration-time-toggle" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <span>時刻設定</span>
+            </button>
+            <button class="registration-repeat-toggle" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>
+              <span>繰り返し設定</span>
+            </button>
+            <button class="registration-notification" type="button" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></svg>
+              <span>個別通知</span>
+            </button>
+          </div>
+          <div class="registration-time-fields" hidden>
+            <input type="time" aria-label="開始時刻" />
+            <input type="time" aria-label="終了時刻" />
+          </div>
+          <select class="registration-repeat-frequency" aria-label="繰り返す頻度" hidden>
+            <option value="none">繰り返さない</option>
+            <option value="daily">毎日</option>
+            <option value="weekly">毎週</option>
+            <option value="monthly">毎月</option>
+          </select>
+          <fieldset class="registration-difficulty" aria-required="true" aria-describedby="registration-difficulty-error">
+            <legend>難易度 <span class="registration-difficulty-required">必須</span><small>がんばるほど、大きな一撃</small></legend>
+            <div class="registration-difficulty-options">
+              <button type="button" data-energy="5" aria-pressed="false"><span>かんたん</span><strong><img src="img/bolt.svg" alt="" />5</strong></button>
+              <button type="button" data-energy="10" aria-pressed="false"><span>ふつう</span><strong><img src="img/bolt.svg" alt="" />10</strong></button>
+              <button type="button" data-energy="15" aria-pressed="false"><span>がんばる</span><strong><img src="img/bolt.svg" alt="" />15</strong></button>
+            </div>
+          </fieldset>
+          <p class="registration-difficulty-error" id="registration-difficulty-error" role="alert" hidden>難易度を選択してください。</p>
+          <button class="registration-save" type="submit">✓ この内容で保存する</button>
+        </form>
+      </section>
+
+      <!-- アプリ内のメインナビゲーション -->
+      <nav class="bottom-nav" aria-label="メインナビゲーション">
+        <button type="button">
+          <span class="nav-icon"><svg viewBox="0 0 640 640" aria-hidden="true"><path d="M32 176C32 134.5 63.6 100.4 104 96.4L104 96L384 96C437 96 480 139 480 192L480 368L304 368C264.2 368 232 400.2 232 440L232 500C232 524.3 212.3 544 188 544C163.7 544 144 524.3 144 500L144 272L80 272C53.5 272 32 250.5 32 224L32 176zM268.8 544C275.9 530.9 280 515.9 280 500L280 440C280 426.7 290.7 416 304 416L552 416C565.3 416 576 426.7 576 440L576 464C576 508.2 540.2 544 496 544L268.8 544zM112 144C94.3 144 80 158.3 80 176L80 224L144 224L144 176C144 158.3 129.7 144 112 144z" /></svg></span>
+          <small>記録</small>
+        </button>
+        <button class="active" type="button" aria-current="page">
+          <span class="nav-icon home-icon"><svg viewBox="0 0 640 640" aria-hidden="true"><path d="M304 70.1C313.1 61.9 326.9 61.9 336 70.1L568 278.1C577.9 286.9 578.7 302.1 569.8 312C560.9 321.9 545.8 322.7 535.9 313.8L527.9 306.6L527.9 511.9C527.9 547.2 499.2 575.9 463.9 575.9L175.9 575.9C140.6 575.9 111.9 547.2 111.9 511.9L111.9 306.6L103.9 313.8C94 322.6 78.9 321.8 70 312C61.1 302.2 62 287 71.8 278.1L304 70.1zM320 120.2L160 263.7L160 512C160 520.8 167.2 528 176 528L224 528L224 424C224 384.2 256.2 352 296 352L344 352C383.8 352 416 384.2 416 424L416 528L464 528C472.8 528 480 520.8 480 512L480 263.7L320 120.3zM272 528L368 528L368 424C368 410.7 357.3 400 344 400L296 400C282.7 400 272 410.7 272 424L272 528z" /></svg></span>
+          <small>Home</small>
+        </button>
+        <button type="button">
+          <span class="nav-icon"><svg viewBox="0 0 640 640" aria-hidden="true"><path d="M160 96C124.7 96 96 124.7 96 160L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 160C544 124.7 515.3 96 480 96L160 96zM256 208C256 181.5 277.5 160 304 160C330.5 160 352 181.5 352 208C352 234.5 330.5 256 304 256C277.5 256 256 234.5 256 208zM336 312C336 281.1 361.1 256 392 256C422.9 256 448 281.1 448 312L448 414.1C448 450.5 418.5 480 382.1 480C364.6 480 347.8 473.1 335.5 460.7L280.8 406L252.7 462.3C244.8 478.1 225.6 484.5 209.8 476.6C194 468.7 187.6 449.5 195.5 433.7L243.5 337.7C248.1 328.5 256.8 322.1 267 320.4C277.2 318.7 287.5 322.1 294.8 329.4L336.2 370.8L336.2 312.1z" /></svg></span>
+          <small>牢屋</small>
+        </button>
+      </nav>
+    </main>
+    <div class="task-options-overlay" id="task-options" hidden>
+      <section class="task-options-dialog" role="dialog" aria-modal="true" aria-labelledby="task-options-title">
+      <form class="task-settings-view reset-time-view" hidden>
+        <h2 id="task-settings-title">タスクのリセット時間を変更しますか？</h2>
+        <div class="task-reset-time-wheel registration-time-wheels" role="group" aria-label="タスクリセット時刻">
+          <div class="registration-time-wheel-column" role="listbox" tabindex="0" aria-label="リセット時刻の時" data-time-part="reset-hour"></div>
+          <div class="registration-time-wheel-column" role="listbox" tabindex="0" aria-label="リセット時刻の分" data-time-part="reset-minute"></div>
+        </div>
+        <div class="registration-time-actions task-reset-time-actions">
+          <button class="task-settings-cancel" type="button">閉じる</button>
+          <button class="task-settings-save" type="submit">適用</button>
+        </div>
+      </form>
+        <div class="task-options-view">
+          <h2 id="task-options-title">オプション</h2>
+          <div class="task-options-actions">
+            <button class="task-option task-option-edit" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
+              <span>編集する</span>
+            </button>
+            <button class="task-option task-option-time" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <span>時刻設定</span>
+            </button>
+            <button class="task-option task-option-postpone" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <span>延期</span>
+            </button>
+            <button class="task-option task-option-notification" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /><path d="M19 4l2 2" /></svg>
+              <span>個別通知</span>
+            </button>
+            <button class="task-option task-option-repeat" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" /></svg>
+              <span>繰り返し設定</span>
+            </button>            <button class="task-option" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>
+              <span>このタスクをキャンセル</span>
+            </button>
+            <button class="task-option task-option-delete" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>
+              <span>削除</span>
+            </button>
+          </div>
+          <button class="task-options-close" type="button">閉じる</button>
+        </div>
+        <form class="task-edit-view" hidden>
+          <h2 id="task-edit-title">タスクを編集</h2>
+          <label>
+            タスク名
+            <input class="task-edit-name" type="text" required maxlength="80" />
+          </label>
+          <label>
+            日時
+            <input class="task-edit-schedule" type="text" maxlength="40" />
+          </label>
+          <div class="task-edit-actions">
+            <button class="task-edit-cancel" type="button">キャンセル</button>
+            <button class="task-edit-save" type="submit">保存する</button>
+          </div>
+        </form>
+        <form class="task-repeat-view" hidden>
+          <h2 id="task-repeat-title">繰り返し設定</h2>
+          <div class="task-repeat-frequencies" role="group" aria-label="繰り返す頻度">
+            <button type="button" data-frequency="none" aria-pressed="true">なし</button>
+            <button type="button" data-frequency="daily" aria-pressed="false">毎日</button>
+            <button type="button" data-frequency="weekly" aria-pressed="false">毎週</button>
+            <button type="button" data-frequency="monthly" aria-pressed="false">毎月</button>
+          </div>
+          <div class="task-repeat-weekdays" role="group" aria-label="繰り返す曜日" hidden>
+            <button type="button" data-weekday="1" aria-pressed="false">月</button>
+            <button type="button" data-weekday="2" aria-pressed="false">火</button>
+            <button type="button" data-weekday="3" aria-pressed="false">水</button>
+            <button type="button" data-weekday="4" aria-pressed="false">木</button>
+            <button type="button" data-weekday="5" aria-pressed="false">金</button>
+            <button type="button" data-weekday="6" aria-pressed="false">土</button>
+            <button type="button" data-weekday="0" aria-pressed="false">日</button>
+          </div>
+          <div class="task-repeat-month-calendar" hidden>
+            <div class="task-repeat-month-header">
+              <button class="task-repeat-month-previous" type="button" aria-label="前の月">‹</button>
+              <strong class="task-repeat-month-label"></strong>
+              <button class="task-repeat-month-next" type="button" aria-label="次の月">›</button>
+            </div>
+            <div class="task-repeat-month-weekdays" aria-hidden="true">
+              <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+            </div>
+            <div class="task-repeat-month-grid" role="group" aria-label="毎月繰り返す日付"></div>
+          </div>
+          <div class="task-repeat-fields">
+            <label>
+              <span>間隔</span>
+              <button class="task-repeat-interval-open" type="button" aria-label="繰り返し間隔を変更">なし</button>
+            </label>
+            <label>
+              <span>終了日</span>
+              <select class="task-repeat-end" aria-label="繰り返し終了日">
+                <option value="none">なし</option>
+                <option value="date">日付を指定</option>
+              </select>
+            </label>
+          </div>
+          <input class="task-repeat-end-date" type="date" aria-label="終了日を選択" hidden />
+          <p class="task-repeat-start-summary" aria-live="polite" hidden></p>
+          <div class="task-repeat-actions">
+            <button class="task-repeat-close" type="button">閉じる</button>
+            <button class="task-repeat-apply" type="submit">適用</button>
+          </div>
+        </form>
+        <section class="task-repeat-interval-view" aria-labelledby="task-repeat-interval-title" hidden>
+          <h2 id="task-repeat-interval-title">繰り返し間隔</h2>
+          <div class="task-repeat-stepper">
+            <button class="task-repeat-decrease" type="button" aria-label="間隔を1減らす">−</button>
+            <div class="task-repeat-step-value">
+              <strong>1</strong>
+              <span>毎日</span>
+            </div>
+            <button class="task-repeat-increase" type="button" aria-label="間隔を1増やす">+</button>
+          </div>
+          <div class="task-repeat-interval-actions">
+            <button class="task-repeat-interval-close" type="button">閉じる</button>
+            <button class="task-repeat-interval-apply" type="button">適用</button>
+          </div>
+        </section>
+        <section class="task-notification-view" aria-labelledby="task-notification-title" hidden>
+          <h2 id="task-notification-title">個別通知の時刻設定</h2>
+          <div class="task-notification-list" role="group" aria-label="通知するタイミング">
+            <button type="button" data-notification-offset="start" aria-pressed="true">タスクの開始時刻</button>
+            <button type="button" data-notification-offset="5m" aria-pressed="false">5分前</button>
+            <button type="button" data-notification-offset="10m" aria-pressed="false">10分前</button>
+            <button type="button" data-notification-offset="30m" aria-pressed="false">30分前</button>
+            <button type="button" data-notification-offset="1h" aria-pressed="false">1時間前</button>
+            <button type="button" data-notification-offset="1d" aria-pressed="false">1日前</button>
+            <button type="button" data-notification-offset="2d" aria-pressed="false">2日前</button>
+            <button type="button" data-notification-offset="1w" aria-pressed="false">1週間前</button>
+          </div>
+          <div class="task-notification-actions">
+            <button class="task-notification-close" type="button">閉じる</button>
+            <button class="task-notification-apply" type="button">適用</button>
+          </div>
+        </section>
+        <section class="task-calendar-view" aria-labelledby="task-calendar-title" hidden>
+          <h2 id="task-calendar-title" tabindex="-1">日付を選択してください</h2>
+          <div class="task-calendar-selected">
+            <p class="task-calendar-selected-date"></p>
+            <button class="task-calendar-today" type="button">今日</button>
+          </div>
+          <div class="task-calendar-month">
+            <button class="task-calendar-previous" type="button" aria-label="前の月">‹</button>
+            <strong class="task-calendar-month-label"></strong>
+            <button class="task-calendar-next" type="button" aria-label="次の月">›</button>
+          </div>
+          <div class="task-calendar-weekdays" aria-hidden="true">
+            <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+          </div>
+          <div class="task-calendar-grid" role="group" aria-label="日付"></div>
+          <div class="task-calendar-actions">
+            <button class="task-calendar-close" type="button">閉じる</button>
+            <button class="task-calendar-apply" type="button">適用</button>
+          </div>
+        </section>
+        <section class="registration-time-view" aria-labelledby="registration-time-title" hidden>
+          <h2 id="registration-time-title">時間を設定しますか？</h2>
+          <div class="registration-time-pickers">
+            <div class="registration-time-picker">
+              <span>開始時刻</span>
+              <div class="registration-time-wheels">
+                <div class="registration-time-wheel-column" role="listbox" tabindex="0" aria-label="開始時刻の時" data-time-part="start-hour"></div>
+                <div class="registration-time-wheel-column" role="listbox" tabindex="0" aria-label="開始時刻の分" data-time-part="start-minute"></div>
+              </div>
+            </div>
+            <div class="registration-time-picker">
+              <span>終了時刻</span>
+              <div class="registration-time-wheels">
+                <div class="registration-time-wheel-column" role="listbox" tabindex="0" aria-label="終了時刻の時" data-time-part="end-hour"></div>
+                <div class="registration-time-wheel-column" role="listbox" tabindex="0" aria-label="終了時刻の分" data-time-part="end-minute"></div>
+              </div>
+            </div>
+          </div>
+          <div class="registration-time-actions">
+            <button class="registration-time-close" type="button">閉じる</button>
+            <button class="registration-time-apply" type="button">適用</button>
+          </div>
+        </section>
+      </section>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

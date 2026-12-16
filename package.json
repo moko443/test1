@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "build:css": "sass styles.scss styles.css",
+    "watch:css": "sass --watch styles.scss:styles.css"
+  },
+  "devDependencies": {
+    "sass": "^1.89.0"
+  }
+}
